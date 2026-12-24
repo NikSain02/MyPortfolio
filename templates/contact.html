@@ -3,31 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" integrity="sha512-SfTiTlX6kk+qitfevl/7LibUOeJWlt9rbyDn92a1DqWOw9vWG2MFoays0sgObmWazO5BQPiFucnnEAjpAB+/Sw==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link href="{{ url_for('static', filename='style.css' )}}" rel="stylesheet">
-    <script src="{{url_for('static', filename='script.js')}}"></script>
     <title>Document</title>
 </head>
-<body onload="MessageSent()">
-    <script>
-        function MessageSent(){
-            if("{{ flash_message }}" == "True"){
-                alert('Message Sent Succesfully!');
-                }
-            }
-    </script>
+<body>
     <div class="navbar">
         <ul class="pages">
             <li class="left-m"><a href="/home">NikunjSaini</a></li>
             <li class="left"><a href="/about">About</a></li>
             <li class="left"><a href="/project">Projects</a></li>
+            <li class="left"><a href="/leetcode">LeetCode</a></li>
             <li class="left"><a href="/contact">Contact</a></li>
-            <li class="right"><a href="https://www.instagram.com/niksain_0.o/" target="_blank"><i class="fa fa-instagram"></i></a></li>
-            <li class="right"><a href="https://www.linkedin.com/in/nikunj-saini-837b8421a/" target="_blank"><i class="fa fa-linkedin"></i></a></li>
-            <li class="right"><a href="https://medium.com/@nikunjsaini37" target="_blank"><i class="fa fa-medium"></i></a></li>
-            <li class="right"><a href="https://github.com/NoExperienceCoder" target="_blank"><i class="fa fa-github"></i></a></li>
+            <li class="right"><a href="https://www.instagram.com/niksain_0.o/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa fa-instagram"></i></a></li>
+            <li class="right"><a href="https://www.linkedin.com/in/nikunj-saini-837b8421a/" target="_blank" rel="noopener noreferrer" aria-label="Linkedin"><i class="fa fa-linkedin"></i></a></li>
+            <li class="right"><a href="https://medium.com/@nikunjsaini37" target="_blank" rel="noopener noreferrer" aria-label="Medium"><i class="fa fa-medium"></i></a></li>
+            <li class="right"><a href="https://github.com/NoExperienceCoder" target="_blank" rel="noopener noreferrer" aria-label="Github"><i class="fa fa-github"></i></a></li>
         </ul>
     </div>
+    {% if sent %}
+    <p class="notice" role="status">Message sent successfully!</p>
+    {% elif error %}
+    <p class="notice notice-error" role="alert">{{ error }}</p>
+    {% endif %}
     <div class="information">
         <div class="info-holder">
             <h2 class="sub-b">Want to Discuss Something?</h2>
@@ -41,20 +39,24 @@
             <div class="name-holder">
                 <div class="form-name">
                     <label for="f-name">First Name</label>
-                    <input type="text" class="name" id="f-name" name="first_name" required>
+                    <input type="text" class="name" id="f-name" name="first_name" maxlength="100" value="{{ form.first_name }}" required>
                 </div>
                 <div class="form-name">
                     <label for="l-name">Last Name</label>
-                    <input type="text" id="l-name" name="last_name" required>
+                    <input type="text" id="l-name" name="last_name" maxlength="100" value="{{ form.last_name }}" required>
                 </div>
             </div>
             <div class="mail-holder">
                 <label for="mail">E-mail ID (Required)</label>
-                <input type="email" id="mail" name="email_id" required>
+                <input type="email" id="mail" name="email_id" maxlength="254" value="{{ form.email_id }}" required>
             </div>
             <div class="message-holder">
                 <label for="msg">Message (Required)</label>
-                <textarea name="message" id="msg" rows="5" required></textarea>
+                <textarea name="message" id="msg" rows="5" maxlength="5000" required>{{ form.message }}</textarea>
+            </div>
+            <div class="extra-field" aria-hidden="true">
+                <label for="website">Leave this empty</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
             </div>
             <button class="submit">SEND</button>
             </form>

@@ -1,0 +1,157 @@
+{% macro bars(rows) %}
+<ul class="bars">
+    {% for row in rows %}
+    <li class="bar-row" data-tip-value="{{ row.detail }}" data-tip-label="{{ row.name }}">
+        <span class="bar-name">{{ row.name }}</span>
+        <svg class="bar" height="20" role="img" aria-label="{{ row.detail }}">
+            {% if row.count %}
+            <rect class="bar-fill" y="2" width="{{ row.width }}%" height="16" rx="4"/>
+            <rect class="bar-fill" y="2" width="{{ [row.width, 1]|min }}%" height="16"/>
+            {% endif %}
+            <text class="bar-value" x="{{ row.width }}%" dx="8" y="15">{{ "{:,}".format(row.count) }}</text>
+        </svg>
+    </li>
+    {% endfor %}
+</ul>
+{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" integrity="sha512-SfTiTlX6kk+qitfevl/7LibUOeJWlt9rbyDn92a1DqWOw9vWG2MFoays0sgObmWazO5BQPiFucnnEAjpAB+/Sw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link href="{{ url_for('static', filename='style.css' )}}" rel="stylesheet">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+    <title>LeetCode Stats</title>
+</head>
+<body>
+    <div class="navbar">
+        <ul class="pages">
+            <li class="left-m"><a href="/home">NikunjSaini</a></li>
+            <li class="left"><a href="/about">About</a></li>
+            <li class="left"><a href="/project">Projects</a></li>
+            <li class="left"><a href="/leetcode">LeetCode</a></li>
+            <li class="left"><a href="/contact">Contact</a></li>
+            <li class="right"><a href="https://www.instagram.com/niksain_0.o/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa fa-instagram"></i></a></li>
+            <li class="right"><a href="https://www.linkedin.com/in/nikunj-saini-837b8421a/" target="_blank" rel="noopener noreferrer" aria-label="Linkedin"><i class="fa fa-linkedin"></i></a></li>
+            <li class="right"><a href="https://medium.com/@nikunjsaini37" target="_blank" rel="noopener noreferrer" aria-label="Medium"><i class="fa fa-medium"></i></a></li>
+            <li class="right"><a href="https://github.com/NoExperienceCoder" target="_blank" rel="noopener noreferrer" aria-label="Github"><i class="fa fa-github"></i></a></li>
+        </ul>
+    </div>
+    <div class="lc-header">
+        <h1 class="projs">My LeetCode Stats</h1>
+        {% if stats %}
+        <a class="link" href="https://leetcode.com/u/{{ stats.username|urlencode }}/" target="_blank" rel="noopener noreferrer">@{{ stats.username }}</a>
+        {% endif %}
+    </div>
+    <div class="lc-body">
+        {% if not stats %}
+        <p class="lc-card lc-wide lc-empty" role="status">My LeetCode statistics are not available right now. Please check back soon.</p>
+        {% else %}
+        {% set activity = stats.activity %}
+        <dl class="lc-tiles lc-wide">
+            <div class="lc-card"><dt>Problems solved</dt><dd class="lc-hero">{{ "{:,}".format(stats.total) }}</dd></div>
+            {% if stats.ranking %}
+            <div class="lc-card"><dt>Global rank</dt><dd>{{ "{:,}".format(stats.ranking) }}</dd></div>
+            {% endif %}
+            {% if stats.rating %}
+            <div class="lc-card"><dt>Contest rating</dt><dd>{{ "{:,}".format(stats.rating) }}</dd></div>
+            {% endif %}
+            <div class="lc-card"><dt>Active days, past year</dt><dd>{{ activity.active|length }}</dd></div>
+            <div class="lc-card"><dt>Longest streak, past year</dt><dd>{{ activity.longest_streak }} day{{ '' if activity.longest_streak == 1 else 's' }}</dd></div>
+        </dl>
+
+        <section class="lc-card lc-wide">
+            <h2>Daily activity</h2>
+            <p class="lc-note">{{ "{:,}".format(activity.submissions) }} submissions in the past year</p>
+            <div class="heat-scroll" id="heatmap" tabindex="0" role="region" aria-label="Activity calendar, scrollable">
+                <svg class="heatmap" viewBox="0 0 {{ 34 + activity.weeks * 16 }} 132" role="img" aria-label="Submissions per day over the past year. The table below lists every active day.">
+                    {% for month in activity.months %}
+                    <text class="heat-text" x="{{ 34 + month.week * 16 }}" y="11">{{ month.name }}</text>
+                    {% endfor %}
+                    {% for row, name in [(1, 'Mon'), (3, 'Wed'), (5, 'Fri')] %}
+                    <text class="heat-text" x="0" y="{{ 31 + row * 16 }}">{{ name }}</text>
+                    {% endfor %}
+                    {% for cell in activity.cells %}
+                    <rect class="heat-{{ cell.level }}" x="{{ 34 + cell.week * 16 }}" y="{{ 20 + cell.weekday * 16 }}" width="14" height="14" rx="3" data-tip-value="{{ cell.count }} submission{{ '' if cell.count == 1 else 's' }}" data-tip-label="{{ cell.day.strftime('%d %b %Y') }}"/>
+                    {% endfor %}
+                </svg>
+            </div>
+            <ul class="heat-legend" aria-label="Submissions per day">
+                {% for label in ['0', '1–2', '3–5', '6–9', '10+'] %}
+                <li><svg width="14" height="14" aria-hidden="true"><rect class="heat-{{ loop.index0 }}" width="14" height="14" rx="3"/></svg>{{ label }}</li>
+                {% endfor %}
+                <li>submissions per day</li>
+            </ul>
+            {% if activity.active %}
+            <details class="lc-table">
+                <summary>View as table</summary>
+                <div class="lc-table-scroll" tabindex="0" role="region" aria-label="Active days">
+                    <table>
+                        <thead><tr><th scope="col">Day (UTC)</th><th scope="col">Submissions</th></tr></thead>
+                        <tbody>
+                            {% for cell in activity.active %}
+                            <tr><td>{{ cell.day.strftime('%d %b %Y') }}</td><td>{{ cell.count }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+            {% endif %}
+        </section>
+
+        <section class="lc-card">
+            <h2>Solved by difficulty</h2>
+            {{ bars(stats.difficulties) }}
+            <p class="lc-note">
+                {% for row in stats.difficulties %}{{ row.name }}: {{ row.detail }}{{ '' if loop.last else ' · ' }}{% endfor %}
+            </p>
+        </section>
+        {% if stats.languages %}
+        <section class="lc-card">
+            <h2>Solved by language</h2>
+            {{ bars(stats.languages) }}
+        </section>
+        {% endif %}
+        {% if stats.topics %}
+        <section class="lc-card">
+            <h2>Top topics</h2>
+            {{ bars(stats.topics) }}
+            <p class="lc-note">One problem can count towards several topics.</p>
+        </section>
+        {% endif %}
+        {% if stats.recent %}
+        <section class="lc-card">
+            <h2>Recently solved</h2>
+            <ul class="lc-recent">
+                {% for item in stats.recent %}
+                <li>
+                    <a href="https://leetcode.com/problems/{{ item.slug|urlencode }}/" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
+                    <span>{{ item.date.strftime('%d %b %Y') }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+        {% endif %}
+    </div>
+    <div class="tooltip" id="tooltip" aria-hidden="true" hidden><strong></strong><span></span></div>
+    <div class="footer">
+        <div class="addr">
+            <h2>Location</h2>
+            <p class="blk">Chhattarpur Extension, New Delhi</p>
+            <p class="blk">Delhi, India</p>
+        </div>
+        <div class="meet">
+            <h2>Meeting Time</h2>
+            <p class="blk">Monday-Friday</p>
+            <p class="blk">9.00am-5.00pm</p>
+        </div>
+        <div class="cntc-det">
+            <h2>Contact Me</h2>
+            <p class="blk">nikunjsaini37@gmail.com</p>
+            <p class="blk">(+91) 7428723316</p>
+        </div>
+    </div>
+</body>
+</html>
