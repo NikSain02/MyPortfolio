@@ -9,163 +9,62 @@
     <title>Document</title>
 </head>
 <body>
-    <div class="navbar">
-        <ul class="pages">
-            <li class="left-m"><a href="/home">NikunjSaini</a></li>
-            <li class="left"><a href="/about">About</a></li>
-            <li class="left"><a href="/project">Projects</a></li>
-            <li class="left"><a href="/leetcode">LeetCode</a></li>
-            <li class="left"><a href="/contact">Contact</a></li>
-            <li class="right"><a href="https://www.instagram.com/niksain_0.o/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa fa-instagram"></i></a></li>
-            <li class="right"><a href="https://www.linkedin.com/in/nikunj-saini-837b8421a/" target="_blank" rel="noopener noreferrer" aria-label="Linkedin"><i class="fa fa-linkedin"></i></a></li>
-            <li class="right"><a href="https://medium.com/@nikunjsaini37" target="_blank" rel="noopener noreferrer" aria-label="Medium"><i class="fa fa-medium"></i></a></li>
-            <li class="right"><a href="https://github.com/NoExperienceCoder" target="_blank" rel="noopener noreferrer" aria-label="Github"><i class="fa fa-github"></i></a></li>
-        </ul>
-    </div>
+    {% include '_navbar.html' %}
+    {% if content.projects %}
     <div class="my-works">
-        <h1 class="projs">What Have I Made?</h1>
+        <h1 class="projs">{{ content.projects_heading }}</h1>
         <button class="left-slider" type="button" data-scroll="projhold" data-direction="-1" aria-label="Previous project"><i class="fa fa-angle-left fa-3x"></i></button>
         <button class="right-slider" type="button" data-scroll="projhold" data-direction="1" aria-label="Next project"><i class="fa fa-angle-right fa-3x"></i></button>
         <div class="proj-holder" id="projhold">
-            <!-- Item -->
+            {% for project in content.projects %}
             <div class="proj-item">
-                <div class="proj-pic1"></div>
-                <h3 class="prj-head">Online Meet Manager</h3>
-                <div class="proj-desc">
-                    <p class="prj-desc">
-                    With this project, my aim was to record the audio for online meetings which can 
-                    be downloaded in .wav  format. The site also has a section where you can store 
-                    the data about your upcoming meetings as well.
-                    </p>
-                </div>
-                <a class="link" href="https://github.com/NoExperienceCoder/Audio_recorder" target="_blank" rel="noopener noreferrer">VIEW PROJECT</a>
+                {% if project.picture %}
+                <img class="proj-pic" src="{{ url_for('static', filename=project.picture) }}" alt="">
+                {% endif %}
+                <h3 class="prj-head">{{ project.title }}</h3>
+                <p class="prj-desc">{{ project.text }}</p>
+                {% if project.link %}
+                <a class="link" href="{{ project.link }}" target="_blank" rel="noopener noreferrer">VIEW PROJECT</a>
+                {% endif %}
             </div>
-            <!-- Item -->
-            <div class="proj-item">
-                <div class="proj-pic2"></div>
-                <h3 class="prj-head">Image Compressor</h3>
-                <div class="proj-desc">
-                    <p class="prj-desc">
-                        With this project my aim was to develop a program in MALTAB, that takes a 
-                        picture from the computer,  compresses it to a specific size and then finally download it.
-                    </p>
-                </div>
-                <a class="link" href="https://github.com/NoExperienceCoder/Image_compresson" target="_blank" rel="noopener noreferrer">VIEW PROJECT</a>
-            </div>
-            <!-- Item -->
-            <div class="proj-item">
-                <div class="proj-pic3"></div>
-                <h3 class="prj-head">New Fractal Concept</h3>
-                <div class="proj-desc">
-                    <p class="prj-desc">
-                        This project was a part of my semester long project. In this we had to design a 
-                        new fractal. The design is similar to a ninja star when we increase the number of 
-                        iterations, so the name I gave was Ninja Fractal
-                    </p>
-                </div>
-                <a class="link" href="https://github.com/NoExperienceCoder/Fractal_Design" target="_blank" rel="noopener noreferrer">VIEW PROJECT</a>
-            </div>
-            <!-- Item -->
-            <div class="proj-item">
-                <div class="proj-pic4"></div>
-                <h3 class="prj-head">Cyber Security</h3>
-                <div class="proj-desc">
-                    <p class="prj-desc">
-                        In this project, I have explored ways in which the data can be stolen from devices and the 
-                        hacker may get access to devices. I had also tried to implement methods through which a 
-                        backdoor can be generated for data theft.
-                    </p>
-                </div>
-                <a class="link" href="https://www.dropbox.com/scl/fi/27fo1efu4rw7dzfygszsx/Ethical-Hacking.pdf?dl=0&rlkey=8s4jh4wl8ka2rl1y1mhnm8xxk" target="_blank" rel="noopener noreferrer">VIEW PROJECT</a>
-            </div>
-            <!-- Item -->
-            <div class="proj-item">
-                <div class="proj-pic5"></div>
-                <h3 class="prj-head">Generative Machine Learning</h3>
-                <div class="proj-desc">
-                    <p class="prj-desc">
-                        In this paper, different versions of Generative Adversarial Networks are implemented on 
-                        the Electroencephalogram (EEG) data to generate similar outputs. We had used Deep Convolutional 
-                        GAN (DCGAN), which was not implemented on the data set of EEGs earlier.
-                    </p>
-                </div>
-                <a class="link" href="https://www.dropbox.com/scl/fi/g5oqtndsztd1k7c64dy92/Basic_Academic_Journal_Article_Template.pdf?dl=0&rlkey=gknbg7j3qfqq0yfz4awcos9qn" target="_blank" rel="noopener noreferrer">VIEW PROJECT</a>
-            </div>
-            <!-- Item -->
-            <div class="proj-item">
-                <div class="proj-pic6"></div>
-                <h3 class="prj-head">Natural Language Processing</h3>
-                <div class="proj-desc">
-                    <p class="prj-desc">
-                        In this project, I used a dataset of pre-classified tweets and trained models on it. Then I 
-                        extracted tweets from Twitter based on the queries. These are the tweets on which the models 
-                        check for misogynistic features and classify the tweet as misogynist or non-misogynist.
-                    </p>
-                </div>
-                <a class="link" href="https://www.dropbox.com/scl/fi/ffd4n5zk6b01uqgmabuz7/SLP_Poster.pdf?dl=0&rlkey=5oqrtot1yqmbc98cv8mla08sb" target="_blank" rel="noopener noreferrer">VIEW PROJECT</a>
-            </div>
+            {% endfor %}
         </div>
     </div>
+    {% endif %}
+    {% if content.gallery %}
     <div class="gallery">
-        <div class="gallery-item1">
+        {% for photo in content.gallery %}
+        <div class="gallery-item">
+            <img class="fill-pic" src="{{ url_for('static', filename=photo.picture) }}" alt="">
             <div class="overlay">
-                <div class="description">Me with my team at the Poster Presentation</div>
+                <div class="description">{{ photo.caption }}</div>
             </div>
         </div>
-        <div class="gallery-item2">
-            <div class="overlay">
-                <div class="description">Being a part of the CONVOKE 3.0 team was a new experience</div>
-            </div>
-        </div>
+        {% endfor %}
     </div>
+    {% endif %}
+    {% if content.blogs %}
     <div class="blogs">
-        <h1 class="projs">My Writings</h1>
+        <h1 class="projs">{{ content.blogs_heading }}</h1>
         <button class="left-slider" type="button" data-scroll="bloghold" data-direction="-1" aria-label="Previous blog post"><i class="fa fa-angle-left fa-3x"></i></button>
         <button class="right-slider" type="button" data-scroll="bloghold" data-direction="1" aria-label="Next blog post"><i class="fa fa-angle-right fa-3x"></i></button>
         <div class="blog-holder" id="bloghold">
-            <!--Item-->
-            <div class="blog-item1">
-                <h2 class="blog-title">Creating New Fonts with the Magic of Conformal Mapping</h2>
-                <div class="blog-content">
-                    <p class="content-text">
-                    A mathematical method called conformal mapping is used in complex analysis to transfer 
-                    one complex plane onto another while maintaining local angles. It is a method of “stretching” 
-                    or “squeezing” a complicated plane while maintaining the relative angles between intersecting arcs. 
-                    Because of this characteristic, conformal maps have many applications in physics, engineering, and mathematics.
-                    </p>
-                </div>
-                <a class="read-more" href="https://medium.com/@nikunjsaini37/creating-new-fonts-with-the-magic-of-conformal-mapping-bf4d312219cd" target="_blank" rel="noopener noreferrer">READ MORE</a>
+            {% for blog in content.blogs %}
+            <div class="blog-item">
+                {% if blog.picture %}
+                <img class="fill-pic" src="{{ url_for('static', filename=blog.picture) }}" alt="">
+                {% endif %}
+                <h2 class="blog-title">{{ blog.title }}</h2>
+                <p class="blog-content">{{ blog.text }}</p>
+                {% if blog.link %}
+                <a class="read-more" href="{{ blog.link }}" target="_blank" rel="noopener noreferrer">READ MORE</a>
+                {% endif %}
             </div>
-            <!--Item-->
-            <div class="blog-item2">
-                <h2 class="blog-title">Linear Programming Approach to Solve the Maximum Flow Problem</h2>
-                <div class="blog-content">
-                    <p class="content-text">
-                        An important optimization issue in graph theory and network flows is known as the Maximum Flow Problem. 
-                        The objective is to determine the greatest amount of flow that may be sent via a network, subject to 
-                        capacity limits on the edges. It is used to mimic many real-world circumstances.
-                    </p>
-                </div>
-                <a class="read-more" href="https://medium.com/@nikunjsaini37/linear-programming-approach-to-solve-the-maximum-flow-problem-407f29cbe407" target="_blank" rel="noopener noreferrer">READ MORE</a>
-            </div>
+            {% endfor %}
         </div>
     </div>
-    <div class="footer">
-        <div class="addr">
-            <h2>Location</h2>
-            <p class="blk">Chhattarpur Extension, New Delhi</p>
-            <p class="blk">Delhi, India</p>
-        </div>
-        <div class="meet">
-            <h2>Meeting Time</h2>
-            <p class="blk">Monday-Friday</p>
-            <p class="blk">9.00am-5.00pm</p>
-        </div>
-        <div class="cntc-det">
-            <h2>Contact Me</h2>
-            <p class="blk">nikunjsaini37@gmail.com</p>
-            <p class="blk">(+91) 7428723316</p>
-        </div>
-    </div>
+    {% endif %}
+    {% include '_footer.html' %}
+    {% include '_chat.html' %}
 </body>
 </html>

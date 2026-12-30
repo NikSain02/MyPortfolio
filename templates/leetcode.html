@@ -25,21 +25,9 @@
     <title>LeetCode Stats</title>
 </head>
 <body>
-    <div class="navbar">
-        <ul class="pages">
-            <li class="left-m"><a href="/home">NikunjSaini</a></li>
-            <li class="left"><a href="/about">About</a></li>
-            <li class="left"><a href="/project">Projects</a></li>
-            <li class="left"><a href="/leetcode">LeetCode</a></li>
-            <li class="left"><a href="/contact">Contact</a></li>
-            <li class="right"><a href="https://www.instagram.com/niksain_0.o/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa fa-instagram"></i></a></li>
-            <li class="right"><a href="https://www.linkedin.com/in/nikunj-saini-837b8421a/" target="_blank" rel="noopener noreferrer" aria-label="Linkedin"><i class="fa fa-linkedin"></i></a></li>
-            <li class="right"><a href="https://medium.com/@nikunjsaini37" target="_blank" rel="noopener noreferrer" aria-label="Medium"><i class="fa fa-medium"></i></a></li>
-            <li class="right"><a href="https://github.com/NoExperienceCoder" target="_blank" rel="noopener noreferrer" aria-label="Github"><i class="fa fa-github"></i></a></li>
-        </ul>
-    </div>
+    {% include '_navbar.html' %}
     <div class="lc-header">
-        <h1 class="projs">My LeetCode Stats</h1>
+        <h1 class="projs">{{ content.leetcode.heading }}</h1>
         {% if stats %}
         <a class="link" href="https://leetcode.com/u/{{ stats.username|urlencode }}/" target="_blank" rel="noopener noreferrer">@{{ stats.username }}</a>
         {% endif %}
@@ -136,22 +124,7 @@
         {% endif %}
     </div>
     <div class="tooltip" id="tooltip" aria-hidden="true" hidden><strong></strong><span></span></div>
-    <div class="footer">
-        <div class="addr">
-            <h2>Location</h2>
-            <p class="blk">Chhattarpur Extension, New Delhi</p>
-            <p class="blk">Delhi, India</p>
-        </div>
-        <div class="meet">
-            <h2>Meeting Time</h2>
-            <p class="blk">Monday-Friday</p>
-            <p class="blk">9.00am-5.00pm</p>
-        </div>
-        <div class="cntc-det">
-            <h2>Contact Me</h2>
-            <p class="blk">nikunjsaini37@gmail.com</p>
-            <p class="blk">(+91) 7428723316</p>
-        </div>
-    </div>
+    {% include '_footer.html' %}
+    {% include '_chat.html' %}
 </body>
 </html>

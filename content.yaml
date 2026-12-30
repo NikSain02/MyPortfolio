@@ -1,0 +1,164 @@
+# All the text on the website. Save this file and refresh the page to see your changes.
+#
+# - To add an item, copy a whole block that starts with "- " and edit it.
+#   To remove one, delete its block. To reorder, move the blocks around.
+# - Keep the indentation (spaces, not tabs). Text below "text: >" can span many lines.
+# - Put a one-line text in "double quotes" if it contains a colon or a # sign.
+# - Pictures are file names in the static folder. A picture or link line can be left out.
+
+social:  # icons: https://fontawesome.com/v4/icons/
+  - name: Instagram
+    icon: instagram
+    link: https://www.instagram.com/niksain_0.o/
+  - name: Linkedin
+    icon: linkedin
+    link: https://www.linkedin.com/in/nikunj-saini-837b8421a/
+  - name: Medium
+    icon: medium
+    link: https://medium.com/@nikunjsaini37
+  - name: Github
+    icon: github
+    link: https://github.com/NoExperienceCoder
+
+footer:  # shown at the bottom of every page
+  - title: Location
+    lines:
+      - Chhattarpur Extension, New Delhi
+      - Delhi, India
+  - title: Meeting Time
+    lines:
+      - Monday-Friday
+      - 9.00am-5.00pm
+  - title: Contact Me
+    lines:
+      - nikunjsaini37@gmail.com
+      - (+91) 7428723316
+
+
+# ---------------------------------------------------------------- Home page
+home:
+  heading: Hi there, I am Nikunj Saini
+  text: >
+    Hello! I'm Nikunj Saini, a passionate and curious person who enjoys discovering and
+    learning new things. At Cluster Innovation Center, University of Delhi, I am presently a
+    student seeking a Bachelor’s degree in Information Technology and Mathematical Innovation.
+  button: KNOW ME MORE
+
+
+# ---------------------------------------------------------------- About page
+about:
+  heading: A Little More About Me
+  intro: >
+    Hello! I'm Nikunj Saini, a passionate and curious person who enjoys discovering and
+    learning new things. At Cluster Innovation Center, University of Delhi, I am currently a
+    student seeking a Bachelor’s degree in Information Technology and Mathematical Innovation.
+  paragraphs:
+    - >
+      I have always had an interest in mathematics. This was the subject that always made me
+      learn more about it. Along with mathematics, I also became interested in computer science.
+      I started my CS journey by learning C++ in my matriculation. Later I expanded my knowledge
+      of programming languages by learning JavaScript, Java and Python. I integrated my knowledge
+      of mathematics and coding to make some interesting projects. During my exploration period,
+      I came across ethical hacking. This field helped me know about the threats that we are
+      exposed to online and how we can protect ourselves from such attacks. As I dived deeper
+      into coding, I learned about machine learning and artificial intelligence. While exploring
+      the field of AI/ML, I learned about Data Science, feature engineering and some of the most
+      commonly used architectures of ML. I even worked on Generative Models and Natural Language
+      Processing. You can have a look at them in the projects section.
+    - >
+      Other than coding, I am also fond of writing blogs. Whenever I find something interesting
+      and worth sharing, I usually blog about it on Medium. You can always go through them and
+      provide feedback on them.
+    - >
+      My other hobbies include cooking, reading articles about socio-political events and
+      following major events happening around me.
+
+
+# ---------------------------------------------------------------- Projects page
+projects_heading: What Have I Made?
+projects:
+  - title: Online Meet Manager
+    picture: webdev.png
+    link: https://github.com/NoExperienceCoder/Audio_recorder
+    text: >
+      With this project, my aim was to record the audio for online meetings which can be
+      downloaded in .wav format. The site also has a section where you can store the data about
+      your upcoming meetings as well.
+
+  - title: Image Compressor
+    picture: haar.png
+    link: https://github.com/NoExperienceCoder/Image_compresson
+    text: >
+      With this project my aim was to develop a program in MALTAB, that takes a picture from the
+      computer, compresses it to a specific size and then finally download it.
+
+  - title: New Fractal Concept
+    picture: fractal.png
+    link: https://github.com/NoExperienceCoder/Fractal_Design
+    text: >
+      This project was a part of my semester long project. In this we had to design a new fractal.
+      The design is similar to a ninja star when we increase the number of iterations, so the name
+      I gave was Ninja Fractal
+
+  - title: Cyber Security
+    picture: kali.jpg
+    link: https://www.dropbox.com/scl/fi/27fo1efu4rw7dzfygszsx/Ethical-Hacking.pdf?dl=0&rlkey=8s4jh4wl8ka2rl1y1mhnm8xxk
+    text: >
+      In this project, I have explored ways in which the data can be stolen from devices and the
+      hacker may get access to devices. I had also tried to implement methods through which a
+      backdoor can be generated for data theft.
+
+  - title: Generative Machine Learning
+    picture: images.jpg
+    link: https://www.dropbox.com/scl/fi/g5oqtndsztd1k7c64dy92/Basic_Academic_Journal_Article_Template.pdf?dl=0&rlkey=gknbg7j3qfqq0yfz4awcos9qn
+    text: >
+      In this paper, different versions of Generative Adversarial Networks are implemented on the
+      Electroencephalogram (EEG) data to generate similar outputs. We had used Deep Convolutional
+      GAN (DCGAN), which was not implemented on the data set of EEGs earlier.
+
+  - title: Natural Language Processing
+    picture: download.jpg
+    link: https://www.dropbox.com/scl/fi/ffd4n5zk6b01uqgmabuz7/SLP_Poster.pdf?dl=0&rlkey=5oqrtot1yqmbc98cv8mla08sb
+    text: >
+      In this project, I used a dataset of pre-classified tweets and trained models on it. Then I
+      extracted tweets from Twitter based on the queries. These are the tweets on which the models
+      check for misogynistic features and classify the tweet as misogynist or non-misogynist.
+
+gallery:  # two pictures side by side look best
+  - picture: g1.jpeg
+    caption: Me with my team at the Poster Presentation
+  - picture: g2.jpeg
+    caption: Being a part of the CONVOKE 3.0 team was a new experience
+
+blogs_heading: My Writings
+blogs:
+  - title: Creating New Fonts with the Magic of Conformal Mapping
+    picture: z_c_full.png
+    link: https://medium.com/@nikunjsaini37/creating-new-fonts-with-the-magic-of-conformal-mapping-bf4d312219cd
+    text: >
+      A mathematical method called conformal mapping is used in complex analysis to transfer one
+      complex plane onto another while maintaining local angles. It is a method of “stretching” or
+      “squeezing” a complicated plane while maintaining the relative angles between intersecting
+      arcs. Because of this characteristic, conformal maps have many applications in physics,
+      engineering, and mathematics.
+
+  - title: Linear Programming Approach to Solve the Maximum Flow Problem
+    picture: graph.png
+    link: https://medium.com/@nikunjsaini37/linear-programming-approach-to-solve-the-maximum-flow-problem-407f29cbe407
+    text: >
+      An important optimization issue in graph theory and network flows is known as the Maximum
+      Flow Problem. The objective is to determine the greatest amount of flow that may be sent via
+      a network, subject to capacity limits on the edges. It is used to mimic many real-world
+      circumstances.
+
+
+# ---------------------------------------------------------------- LeetCode and Contact pages
+leetcode:
+  heading: My LeetCode Stats
+
+contact:
+  heading: Want to Discuss Something?
+  cv: Find my CV here.
+  text: >
+    Feel free to contact me via mail or a call. If I am unable to pick up the call then I would
+    surely reply to mail. You can also simply drop a message here.

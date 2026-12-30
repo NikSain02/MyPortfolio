@@ -120,9 +120,7 @@ button:focus-visible{
 .footer-dark{
     background-color: #191819;
 }
-.addr,
-.meet,
-.cntc-det{
+.footer-column{
     flex: 1;
     min-width: 0;
     text-align: center;
@@ -224,34 +222,12 @@ button:focus-visible{
     flex: 0 0 calc((100% - 2rem) / 2);
     scroll-snap-align: start;
 }
-.proj-pic1,
-.proj-pic2,
-.proj-pic3,
-.proj-pic4,
-.proj-pic5,
-.proj-pic6{
+.proj-pic{
+    width: 100%;
     aspect-ratio: 16 / 9;
     margin-bottom: 1rem;
-    background-size: cover;
-    background-position: top;
-}
-.proj-pic1{
-    background-image: url(webdev.png);
-}
-.proj-pic2{
-    background-image: url(haar.png);
-}
-.proj-pic3{
-    background-image: url(fractal.png);
-}
-.proj-pic4{
-    background-image: url(kali.jpg);
-}
-.proj-pic5{
-    background-image: url(images.jpg);
-}
-.proj-pic6{
-    background-image: url(download.jpg);
+    object-fit: cover;
+    object-position: top;
 }
 .prj-head{
     margin: 0;
@@ -288,18 +264,21 @@ button:focus-visible{
     padding: 3rem 5%;
     background-color: #E0E0DB;
 }
-.gallery-item1,
-.gallery-item2{
+.gallery-item{
     position: relative;
+    isolation: isolate;
     flex: 1;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    background-image: url(g1.jpeg);
-    background-size: cover;
-    background-position: center;
 }
-.gallery-item2{
-    background-image: url(g2.jpeg);
+/* Picture behind the text of its parent */
+.fill-pic{
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 .overlay{
     position: absolute;
@@ -312,8 +291,7 @@ button:focus-visible{
     transform: translateY(-100%);
     transition: transform .5s ease;
 }
-.gallery-item1:hover .overlay,
-.gallery-item2:hover .overlay{
+.gallery-item:hover .overlay{
     transform: none;
 }
 .description{
@@ -328,20 +306,15 @@ button:focus-visible{
         transform: none;
     }
 }
-.blog-item1,
-.blog-item2{
+.blog-item{
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     flex: 0 0 min(100%, 900px);
     min-height: 60vh;
     padding: 2rem;
     scroll-snap-align: start;
-    background-image: url(z_c_full.png);
-    background-size: cover;
-    background-position: center;
-}
-.blog-item2{
-    background-image: url(graph.png);
 }
 .blog-title{
     margin-top: 0;
@@ -607,6 +580,145 @@ h2 + .lc-note{
 .tooltip[hidden]{
     display: none;
 }
+/*------------------------------------Chat popup-----------------------------------------*/
+.chat-toggle{
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 20;
+    padding: 0.85rem 1.25rem;
+    border: 2px solid white;
+    border-radius: 50px;
+    font-size: 1rem;
+    background-color: #253551;
+    color: white;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+}
+.chat-toggle:hover,
+.chat-send:hover{
+    background-color: #667185;
+}
+.chat-toggle[hidden],
+.chat-panel[hidden]{
+    display: none;
+}
+.chat-panel{
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    width: min(24rem, calc(100% - 2.5rem));
+    height: min(34rem, calc(100vh - 2.5rem));
+    height: min(34rem, calc(100dvh - 2.5rem));
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: white;
+    color: #191919;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+.chat-head{
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    background-color: #253551;
+    color: white;
+}
+.chat-head strong{
+    flex: 1;
+}
+.chat-icon{
+    width: 44px;
+    height: 44px;
+    border: 0;
+    font-size: 1.1rem;
+    background: none;
+    color: white;
+    cursor: pointer;
+}
+.chat-log{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    padding: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.chat-message{
+    flex: none;
+    max-width: 85%;
+    padding: 0.65rem 0.9rem;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.chat-assistant{
+    align-self: flex-start;
+    background-color: #ECECE8;
+}
+.chat-user{
+    align-self: flex-end;
+    background-color: #253551;
+    color: white;
+}
+.chat-error{
+    align-self: flex-start;
+    background-color: #F6D5D5;
+    color: #6B1111;
+}
+.chat-waiting{
+    color: #595959;
+}
+.chat-suggestions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.chat-suggestions button{
+    padding: 0.55rem 0.85rem;
+    border: 1px solid #253551;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    background-color: white;
+    color: #253551;
+    cursor: pointer;
+}
+.chat-suggestions button:hover{
+    background-color: #ECECE8;
+}
+.chat-form{
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem 0;
+    border-top: 1px solid #E0E0DB;
+}
+.chat-send{
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    font-size: 1rem;
+    background-color: #253551;
+    color: white;
+    cursor: pointer;
+}
+.chat-send:disabled{
+    opacity: 0.5;
+    cursor: default;
+}
+.chat-note{
+    margin: 0;
+    padding: 0.5rem 1rem 0.75rem;
+    font-size: 0.75rem;
+    color: #595959;
+}
 /*------------------------------------Tablets-----------------------------------------*/
 @media (max-width: 900px){
     .pages{
@@ -703,8 +815,7 @@ h2 + .lc-note{
         flex-direction: column;
         gap: 2rem;
     }
-    .gallery-item1,
-    .gallery-item2{
+    .gallery-item{
         flex: none;
     }
     .lc-tiles{
@@ -719,8 +830,7 @@ h2 + .lc-note{
     .proj-item{
         flex-basis: 100%;
     }
-    .blog-item1,
-    .blog-item2{
+    .blog-item{
         min-height: 0;
         padding: 1.25rem;
     }

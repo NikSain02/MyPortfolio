@@ -3,6 +3,7 @@ document.querySelectorAll('[data-scroll]').forEach((button) => {
     button.addEventListener('click', () => {
         const holder = document.getElementById(button.dataset.scroll)
         const [first, second] = holder.children
+        if (!second) return
         const step = second.offsetLeft - first.offsetLeft
         holder.scrollBy(step * Number(button.dataset.direction), 0)
     })

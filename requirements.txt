@@ -9,3 +9,5 @@ packaging==26.4
 Werkzeug==3.1.9
 python-dotenv==1.2.4
 certifi==2026.11.20
+pypdf==7.4.2
+PyYAML==6.0.5

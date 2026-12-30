@@ -1,0 +1,10 @@
+    <div class="{{ 'footer-dark' if dark else 'footer' }}">
+        {% for column in content.footer %}
+        <div class="footer-column">
+            <h2{% if dark %} class="light"{% endif %}>{{ column.title }}</h2>
+            {% for line in column.lines %}
+            <p class="{{ 'wt' if dark else 'blk' }}">{{ line }}</p>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>

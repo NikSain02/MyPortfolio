@@ -6,10 +6,12 @@ import time
 from email.message import EmailMessage
 
 import certifi
-from flask import Flask, abort, redirect, render_template, request, send_file
+from flask import Flask, abort, jsonify, redirect, render_template, request, send_file
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+import chatbot
 import leetcode
+import site_content
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 64 * 1024
@@ -27,6 +29,20 @@ RATE_LIMIT = 5
 RATE_WINDOW = 600  # seconds
 recent_messages = {}
 
+# Every chat question keeps the model busy, so limit each visitor and the whole site
+CHAT_LIMIT = 15  # per IP address in each RATE_WINDOW
+CHAT_DAILY_LIMIT = 200  # all visitors together, per server process
+CHAT_MAX_MESSAGES = 9
+CHAT_MAX_LENGTHS = {'user': 500, 'assistant': 5000}
+recent_chats = {}
+daily_chats = {}
+
+
+@app.context_processor
+def Content():
+    """Make the text from content.yaml available in every page as "content"."""
+    return {'content': site_content.GetContent()}
+
 
 @app.after_request
 def SecurityHeaders(response):
@@ -42,16 +58,16 @@ def SecurityHeaders(response):
     return response
 
 
-def IsRateLimited(ip):
+def IsRateLimited(ip, recent=recent_messages, limit=RATE_LIMIT, window=RATE_WINDOW):
     now = time.monotonic()
-    for key, times in list(recent_messages.items()):
-        fresh = [t for t in times if now - t < RATE_WINDOW]
+    for key, times in list(recent.items()):
+        fresh = [t for t in times if now - t < window]
         if fresh:
-            recent_messages[key] = fresh
+            recent[key] = fresh
         else:
-            recent_messages.pop(key, None)
-    times = recent_messages.setdefault(ip, [])
-    if len(times) >= RATE_LIMIT:
+            recent.pop(key, None)
+    times = recent.setdefault(ip, [])
+    if len(times) >= limit:
         return True
     times.append(now)
     return False
@@ -144,5 +160,38 @@ def NotifyMe():
 
     return redirect("/redirect")
 
+def ValidChat(messages):
+    """Check for a list of alternating messages that starts and ends with the visitor."""
+    if not isinstance(messages, list) or len(messages) % 2 == 0 or len(messages) > CHAT_MAX_MESSAGES:
+        return False
+    for i, message in enumerate(messages):
+        role = 'assistant' if i % 2 else 'user'
+        if not isinstance(message, dict) or set(message) != {'role', 'content'} or message['role'] != role:
+            return False
+        text = message['content']
+        if not isinstance(text, str) or not text.strip() or len(text) > CHAT_MAX_LENGTHS[role]:
+            return False
+    return True
+
+@app.route('/chat', methods = ['POST'])
+def Chat():
+    if request.headers.get('Sec-Fetch-Site') == 'cross-site':
+        abort(403)
+
+    data = request.get_json(silent=True)
+    messages = data.get('messages') if isinstance(data, dict) else None
+    if not ValidChat(messages):
+        return jsonify(error='Please ask a question of up to 500 characters.'), 400
+    if IsRateLimited(request.remote_addr, recent_chats, CHAT_LIMIT):
+        return jsonify(error='Too many questions. Please try again in a few minutes.'), 429
+    if IsRateLimited('everyone', daily_chats, CHAT_DAILY_LIMIT, 24 * 60 * 60):
+        return jsonify(error='The chat has reached its daily limit. Please use the Contact page instead.'), 429
+
+    try:
+        return jsonify(answer=chatbot.Answer(messages))
+    except chatbot.ChatError:
+        app.logger.exception('Chat question could not be answered')
+        return jsonify(error='The chat is not available right now. Please use the Contact page instead.'), 503
+
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000)
+    app.run(host="127.0.0.1", port=8000)

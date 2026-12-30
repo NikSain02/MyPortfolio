@@ -1,0 +1,12 @@
+    <div class="{{ navbar_class|default('navbar') }}">
+        <ul class="pages">
+            <li class="left-m"><a href="/home">NikunjSaini</a></li>
+            <li class="left"><a href="/about">About</a></li>
+            <li class="left"><a href="/project">Projects</a></li>
+            <li class="left"><a href="/leetcode">LeetCode</a></li>
+            <li class="left"><a href="/contact">Contact</a></li>
+            {% for item in content.social %}
+            <li class="right"><a href="{{ item.link }}" target="_blank" rel="noopener noreferrer" aria-label="{{ item.name }}"><i class="fa fa-{{ item.icon }}"></i></a></li>
+            {% endfor %}
+        </ul>
+    </div>
