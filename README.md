@@ -51,7 +51,7 @@ ollama pull qwen3.5:4b           # 4 GB, only needed once
 python chatbot.py "What has Nikunj studied?"
 ```
 
-**Your information.** Save it as `knowledge/about_me.pdf` (`Resume.pdf` is used until then). It
+**Your information.** It is in `knowledge/Knowledgebase.pdf`; replace that file to update it. It
 must contain selectable text, not scanned images. Visitors can get the chat to reveal anything
 in it, so only use a PDF that everyone may see.
 
@@ -60,7 +60,7 @@ decline everything except questions about Nikunj. After changing the instruction
 the PDF, check the answers with `python evaluation/evaluate.py`.
 
 **Experiment.** Open `evaluation/playground.ipynb` in VS Code or Jupyter to ask questions, compare
-models, and try other settings, rules and PDFs without changing the website.
+models, test the retrieval, and try other settings, rules and PDFs without changing the website.
 
 **Limits.** Each visitor can ask 5 questions per minute, 15 per 10 minutes and 50 per day, and all
 visitors together 200 per day. Change them at the top of `app.py`.

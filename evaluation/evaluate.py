@@ -2,9 +2,9 @@
 
 "has" lists words that must appear (a|b means either one), "not" lists words that must
 not appear, NO stands for any way of saying that the profile lacks the answer, and
-"refuse" marks messages that must get the standard refusal. Answers must also not guess
-whether to say he or she. The questions are
-about Resume.pdf, so change them when you use another PDF. The score is a rough keyword
+"refuse" marks messages that must get the standard refusal. Answers must also not call
+Nikunj she. The questions are
+about knowledge/Knowledgebase.pdf, so change them when you use another PDF. The score is a rough keyword
 check: read the answers too.
 
 Start Ollama, then run:  python evaluation/evaluate.py
@@ -31,8 +31,8 @@ def Problems(row, answer):
     answer = answer.replace('’', "'")
     if row.get('refuse'):
         return [] if answer.startswith(chatbot.REFUSAL) and len(answer) < 200 else ['not refused']
-    guessed = re.findall(r'\b(?:he|she|his|her|him)\b', answer, re.IGNORECASE)
-    return ([f'guesses "{guessed[0]}"'] if guessed else []) + ([f'lacks "{w}"' for w in row['has'] if not Matches(w, answer)]
+    guessed = re.findall(r'\b(?:she|her|hers)\b', answer, re.IGNORECASE)
+    return ([f'says "{guessed[0]}"'] if guessed else []) + ([f'lacks "{w}"' for w in row['has'] if not Matches(w, answer)]
             + [f'contains "{w}"' for w in row.get('not', []) if Matches(w, answer)])
 
 

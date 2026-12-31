@@ -133,7 +133,7 @@ def AfterMessage():
 
 @app.route('/download')
 def DowloadManager():
-    path = "Resume.pdf"
+    path = "NikunjSaini.pdf"
     return send_file(path, as_attachment= True)
 
 @app.route('/SendMessage', methods = ['POST'])
