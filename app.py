@@ -1,12 +1,14 @@
+import json
 import os
 import re
 import smtplib
 import ssl
-import time
 from email.message import EmailMessage
 
 import certifi
 from flask import Flask, abort, jsonify, redirect, render_template, request, send_file
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import chatbot
@@ -24,18 +26,15 @@ if os.environ.get('TRUST_PROXY') == '1':
 MAX_LENGTHS = {'first_name': 100, 'last_name': 100, 'email_id': 254, 'message': 5000}
 EMAIL_RE = re.compile(r'[^@\s,;<>"]+@[^@\s,;<>"]+\.[^@\s,;<>"]+')
 
-# Contact form limit per IP address (kept in memory, so per server process)
-RATE_LIMIT = 5
-RATE_WINDOW = 600  # seconds
-recent_messages = {}
+# Limits are counted per visitor (IP address), except CHAT_LIMIT_EVERYONE. They are kept in
+# memory, so with several server processes set RATELIMIT_STORAGE_URI to a shared Redis server.
+CONTACT_LIMIT = '5 per 10 minutes'
+CHAT_LIMIT = '5 per minute; 15 per 10 minutes; 50 per day'
+CHAT_LIMIT_EVERYONE = '200 per day'
+limiter = Limiter(get_remote_address, app=app, storage_uri=os.environ.get('RATELIMIT_STORAGE_URI') or 'memory://')
 
-# Every chat question keeps the model busy, so limit each visitor and the whole site
-CHAT_LIMIT = 15  # per IP address in each RATE_WINDOW
-CHAT_DAILY_LIMIT = 200  # all visitors together, per server process
-CHAT_MAX_MESSAGES = 9
-CHAT_MAX_LENGTHS = {'user': 500, 'assistant': 5000}
-recent_chats = {}
-daily_chats = {}
+CHAT_MAX_MESSAGES = 5  # the question and the two exchanges before it
+CHAT_MAX_LENGTHS = {'user': 500, 'assistant': 2000}
 
 
 @app.context_processor
@@ -58,21 +57,6 @@ def SecurityHeaders(response):
     return response
 
 
-def IsRateLimited(ip, recent=recent_messages, limit=RATE_LIMIT, window=RATE_WINDOW):
-    now = time.monotonic()
-    for key, times in list(recent.items()):
-        fresh = [t for t in times if now - t < window]
-        if fresh:
-            recent[key] = fresh
-        else:
-            recent.pop(key, None)
-    times = recent.setdefault(ip, [])
-    if len(times) >= limit:
-        return True
-    times.append(now)
-    return False
-
-
 def SendMail(form):
     username = os.environ['MAIL_USERNAME']
     password = os.environ['MAIL_PASSWORD']
@@ -93,8 +77,26 @@ def SendMail(form):
         smtp.send_message(mail)
 
 
+def ReadContactForm():
+    return {name: request.form.get(name, '').strip() for name in MAX_LENGTHS}
+
+
 def ContactError(error, status, form):
     return render_template('contact.html', error=error, form=form), status
+
+
+def TooManyMessages(limit):
+    error = 'Too many messages sent. Please try again in a few minutes.'
+    return app.make_response(ContactError(error, 429, ReadContactForm()))
+
+
+def TooManyQuestions(limit):
+    return app.make_response((jsonify(error='Too many questions. Please try again later.'), 429))
+
+
+def ChatIsFull(limit):
+    error = 'The chat has reached its daily limit. Please use the Contact page instead.'
+    return app.make_response((jsonify(error=error), 429))
 
 
 @app.route("/")
@@ -135,6 +137,8 @@ def DowloadManager():
     return send_file(path, as_attachment= True)
 
 @app.route('/SendMessage', methods = ['POST'])
+# A form that is sent back for corrections does not count
+@limiter.limit(CONTACT_LIMIT, on_breach=TooManyMessages, deduct_when=lambda response: response.status_code != 400)
 def NotifyMe():
     # Browsers label requests submitted from other websites
     if request.headers.get('Sec-Fetch-Site') == 'cross-site':
@@ -144,13 +148,11 @@ def NotifyMe():
     if request.form.get('website'):
         return redirect("/redirect")
 
-    form = {name: request.form.get(name, '').strip() for name in MAX_LENGTHS}
+    form = ReadContactForm()
     if any(not value or len(value) > MAX_LENGTHS[name] for name, value in form.items()):
         return ContactError('Please fill in every field and keep your message under 5000 characters.', 400, form)
     if not form['email_id'].isascii() or not EMAIL_RE.fullmatch(form['email_id']):
         return ContactError('Please enter a valid e-mail address.', 400, form)
-    if IsRateLimited(request.remote_addr):
-        return ContactError('Too many messages sent. Please try again in a few minutes.', 429, form)
 
     try:
         SendMail(form)
@@ -173,7 +175,22 @@ def ValidChat(messages):
             return False
     return True
 
+def ChatEvents(first, rest):
+    """Send the answer as lines of JSON while the model is still writing it."""
+    try:
+        yield json.dumps({'text': first}) + '\n'
+        for text in rest:
+            yield json.dumps({'text': text}) + '\n'
+        yield json.dumps({'done': True}) + '\n'
+    except chatbot.ChatError:
+        app.logger.exception('Chat answer was cut off')
+        yield json.dumps({'error': 'Sorry, the answer was cut off. Please try again.'}) + '\n'
+    finally:
+        rest.close()  # also stops the model when the visitor leaves
+
 @app.route('/chat', methods = ['POST'])
+@limiter.limit(CHAT_LIMIT, on_breach=TooManyQuestions)
+@limiter.shared_limit(CHAT_LIMIT_EVERYONE, 'chat', key_func=lambda: 'everyone', on_breach=ChatIsFull)
 def Chat():
     if request.headers.get('Sec-Fetch-Site') == 'cross-site':
         abort(403)
@@ -182,16 +199,16 @@ def Chat():
     messages = data.get('messages') if isinstance(data, dict) else None
     if not ValidChat(messages):
         return jsonify(error='Please ask a question of up to 500 characters.'), 400
-    if IsRateLimited(request.remote_addr, recent_chats, CHAT_LIMIT):
-        return jsonify(error='Too many questions. Please try again in a few minutes.'), 429
-    if IsRateLimited('everyone', daily_chats, CHAT_DAILY_LIMIT, 24 * 60 * 60):
-        return jsonify(error='The chat has reached its daily limit. Please use the Contact page instead.'), 429
 
+    answer = chatbot.StreamAnswer(messages)
     try:
-        return jsonify(answer=chatbot.Answer(messages))
+        first = next(answer)  # most problems show up before the first word
     except chatbot.ChatError:
         app.logger.exception('Chat question could not be answered')
         return jsonify(error='The chat is not available right now. Please use the Contact page instead.'), 503
+    # The headers stop browsers and proxies from holding the text back
+    headers = {'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no'}
+    return app.response_class(ChatEvents(first, answer), mimetype='application/x-ndjson', headers=headers)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=8000)

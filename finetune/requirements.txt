@@ -1,3 +1,0 @@
-# Only needed for training and serving the model on an Apple Silicon Mac
-mlx-lm==0.32.2
-pypdf==7.4.2

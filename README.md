@@ -11,7 +11,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Then open http://127.0.0.1:5000. In production, use
+Then open http://127.0.0.1:8000. In production, use
 `gunicorn --threads 8 --timeout 90 app:app`, so slow chat answers do not block other visitors.
 
 ## Edit the text
@@ -34,32 +34,37 @@ set them in your host's settings instead.
 | `MAIL_PASSWORD` | Gmail app password for that address |
 | `MAIL_TO` | Address that receives messages (defaults to `MAIL_USERNAME`) |
 | `LEETCODE_USERNAME` | Public LeetCode username shown on the LeetCode page (statistics refresh hourly) |
-| `LLAMA_URL` | Address of the Llama server's chat endpoint (defaults to `http://127.0.0.1:8080/v1/chat/completions`) |
-| `LLAMA_MODEL` | Model name to request, only needed for servers such as Ollama |
+| `CHAT_MODEL` | Ollama model that answers the chat (defaults to `qwen3.5:4b`) |
+| `OLLAMA_URL` | Address of Ollama (defaults to `http://127.0.0.1:11434`) |
+| `RATELIMIT_STORAGE_URI` | Redis address, only needed when several server processes must share the rate limits |
 | `TRUST_PROXY` | Set to `1` only when hosted behind a single reverse proxy, so the rate limit sees real visitor addresses |
 
 ## Chat about me
 
-`chatbot.py` answers visitors' questions from a PDF with a fine-tuned Llama 3.2 model that
-runs on your own machine. The PDF supplies the facts, and fine-tuning teaches the model
-to answer briefly, stick to the PDF and say when something is missing.
-
-Save your information as `knowledge/about_me.pdf` (`Resume.pdf` is used until then). It must
-contain selectable text, not scanned images. Visitors can get the chat to reveal anything
-in it, so leave out private details. A new PDF does not need new training.
-
-Training and serving use MLX, which needs a Mac with Apple Silicon:
+`chatbot.py` answers visitors' questions from a PDF with Qwen 3.5 (4B), which runs on your own
+machine in [Ollama](https://ollama.com). There is no API key and no training.
 
 ```sh
-pip install -r finetune/requirements.txt
-sh finetune/train.sh             # downloads Llama (1.8 GB) the first time, then trains
-python finetune/evaluate.py      # compares the answers before and after training
-sh finetune/serve.sh             # keep this running, and start the website in a second terminal
+brew install ollama              # or see ollama.com/download
+ollama serve                     # keep this running, and use a second terminal for the rest
+ollama pull qwen3.5:4b           # 4 GB, only needed once
+python chatbot.py "What has Nikunj studied?"
 ```
 
-Test it with `python chatbot.py "What has Nikunj studied?"`. To teach the model answers in
-your own style, add them to `finetune/my_examples.jsonl` (see `finetune/make_data.py`) and
-train again.
+**Your information.** Save it as `knowledge/about_me.pdf` (`Resume.pdf` is used until then). It
+must contain selectable text, not scanned images. Visitors can get the chat to reveal anything
+in it, so only use a PDF that everyone may see.
 
-Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc.
-All Rights Reserved. The license requires the "Built with Llama" note in the popup.
+**Questions only.** The model has no tools and nothing it writes is ever run. It is also told to
+decline everything except questions about Nikunj. After changing the instructions, the model or
+the PDF, check the answers with `python evaluation/evaluate.py`.
+
+**Experiment.** Open `evaluation/playground.ipynb` in VS Code or Jupyter to ask questions, compare
+models, and try other settings, rules and PDFs without changing the website.
+
+**Limits.** Each visitor can ask 5 questions per minute, 15 per 10 minutes and 50 per day, and all
+visitors together 200 per day. Change them at the top of `app.py`.
+
+**Keep Ollama private.** It has no password, and by default only programs on the same machine can
+reach it. Do not set `OLLAMA_HOST` to `0.0.0.0`, and do not open port 11434 in a firewall, router
+or tunnel. Visitors should only ever reach the website.
